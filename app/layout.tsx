@@ -4,6 +4,9 @@ import "./globals.css";
 import LightRays from "@/components/LightRays";
 import { cn } from "@/lib/utils";
 import NavBar from "@/components/NavBar";
+import { PostHogProvider } from "@/components/PostHogProvider";
+import PostHogPageView from "@/components/PostHogPageView";
+
 
 const geist = Geist({subsets:['latin'],variable:'--font-sans'});
 
@@ -33,7 +36,8 @@ export default function RootLayout({
       className={cn("min-h-screen", "h-full", "antialiased", SchibstedGrotesk.variable, MartianMono.variable, "font-sans", geist.variable)}
     >
       <body className="min-h-full flex flex-col">
-
+        <PostHogProvider>
+        <PostHogPageView />
   <NavBar/>
   <div className="absolute inset-0 top-0 z-[-1] min-h-screen">
     <LightRays
@@ -55,6 +59,7 @@ export default function RootLayout({
     <main>
         {children}
     </main>
+        </PostHogProvider>
         </body>
     </html>
   );

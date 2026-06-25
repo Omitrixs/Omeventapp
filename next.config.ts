@@ -1,12 +1,25 @@
 import type { NextConfig } from "next";
 
-
 const nextConfig: NextConfig = {
-   images: {
+  images: {
     dangerouslyAllowSVG: true,
     contentDispositionType: 'attachment',
     contentSecurityPolicy: "default-src 'self'; script-src 'none'; sandbox;",
   },
+  async rewrites() {
+    return [
+      {
+        source: "/ingest/static/:path*",
+        destination: "https://us-assets.i.posthog.com/static/:path*",
+      },
+      {
+        source: "/ingest/:path*",
+        destination: "https://us.i.posthog.com/:path*",
+      },
+    ];
+  },
+  // Required to allow the PostHog script to be served
+  skipTrailingSlashRedirect: true,
 };
 
 export default nextConfig;

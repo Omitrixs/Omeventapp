@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-require-imports */
 const fs = require('fs')
 const path = require('path')
 const rawPostHog = require('posthog-node')
@@ -16,7 +17,7 @@ function loadEnv(file) {
         process.env[k] = v
       }
     })
-  } catch (e) {
+  } catch {
     // ignore missing .env
   }
 }

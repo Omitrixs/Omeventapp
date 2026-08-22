@@ -276,4 +276,45 @@
       }
     }
   }
+
+  .site-footer {
+    @apply border-border-dark mt-auto border-t bg-[#030708cc] px-5 py-10 backdrop-blur-xl sm:px-10;
+
+    .site-footer-inner,
+    .footer-bottom {
+      @apply mx-auto flex w-full max-w-7xl;
+    }
+
+    .site-footer-inner {
+      @apply flex-col justify-between gap-8 sm:flex-row sm:items-start;
+    }
+
+    .footer-brand {
+      @apply flex max-w-sm flex-col gap-3;
+
+      p {
+        @apply text-light-200 text-sm leading-6;
+      }
+    }
+
+    .footer-logo {
+      @apply flex w-fit items-center gap-2 font-schibsted-grotesk text-xl font-bold;
+
+      span {
+        @apply text-foreground;
+      }
+    }
+
+    .footer-links {
+      @apply flex flex-wrap gap-x-7 gap-y-3 text-sm;
+
+      a {
+        @apply text-light-100 transition-colors hover:text-primary;
+      }
+    }
+
+    .footer-bottom {
+      @apply border-border-dark text-light-200 mt-10 flex-col gap-2 border-t pt-5 text-xs sm:flex-row sm:justify-between;
+    }
+  }
 }

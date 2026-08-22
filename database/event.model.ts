@@ -166,25 +166,19 @@ function normalizeTime(timeString: string): string {
 
 // Pre-save hook: generates the slug and normalizes date/time on create or update.
 // Synchronous hook (no `async`), so `next` is the correct callback signature here.
-EventSchema.pre('save', function (next) {
+EventSchema.pre('save', async function () {
   const event = this as IEvent;
 
-  try {
-    if (event.isModified('title') || event.isNew) {
-      event.slug = generateSlug(event.title);
-    }
+  if (event.isModified('title') || event.isNew) {
+    event.slug = generateSlug(event.title);
+  }
 
-    if (event.isModified('date')) {
-      event.date = normalizeDate(event.date);
-    }
+  if (event.isModified('date')) {
+    event.date = normalizeDate(event.date);
+  }
 
-    if (event.isModified('time')) {
-      event.time = normalizeTime(event.time);
-    }
-
-    next();
-  } catch (err) {
-    next(err as Error);
+  if (event.isModified('time')) {
+    event.time = normalizeTime(event.time);
   }
 });
 

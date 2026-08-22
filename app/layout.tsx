@@ -6,7 +6,6 @@ import { cn } from "@/lib/utils";
 import NavBar from "@/components/NavBar";
 import { PostHogProvider } from "@/components/PostHogProvider";
 import PostHogPageView from "@/components/PostHogPageView";
-import Footer from "@/components/Footer";
 import { ClerkProvider } from "@clerk/nextjs";
 
 
@@ -24,7 +23,7 @@ const MartianMono = Martian_Mono({
 
 export const metadata: Metadata = {
   title: "Omeventapp",
-  description: "The Hub for Every Dev Event You Mustn't Miss",
+  description: "Your Next Tech Breakthrough Starts Here.",
 };
 
 const clerkPublishableKey = process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY;

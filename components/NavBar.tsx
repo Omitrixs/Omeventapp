@@ -1,7 +1,10 @@
 import Link from "next/link"
 import Image from "next/image"
+import { Show, SignInButton, SignUpButton, UserButton } from "@clerk/nextjs"
 
 const NavBar = () => {
+  const clerkConfigured = Boolean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY);
+
   return (
     <header>
         <nav>
@@ -12,9 +15,22 @@ const NavBar = () => {
 
             <ul>
                 <Link href="/">Home</Link>
-              <Link href="/#events">Events</Link>
-              <Link href="/create-event">Create Event</Link>
-              <Link href="/sign-in">Sign In</Link>
+                <Link href="/#events">Events</Link>
+                <Link href="/create-event">Create Event</Link>
+                {clerkConfigured ? (
+                  <>
+                    <Show when="signed-in">
+                      <Link href="/dashboard">Dashboard</Link>
+                      <UserButton />
+                    </Show>
+                    <Show when="signed-out">
+                      <SignInButton mode="modal">Sign In</SignInButton>
+                      <SignUpButton mode="modal">Sign Up</SignUpButton>
+                    </Show>
+                  </>
+                ) : (
+                  <Link href="/sign-in">Sign In</Link>
+                )}
             </ul>
         </nav>
     </header>

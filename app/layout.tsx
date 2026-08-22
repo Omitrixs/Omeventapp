@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 import NavBar from "@/components/NavBar";
 import { PostHogProvider } from "@/components/PostHogProvider";
 import PostHogPageView from "@/components/PostHogPageView";
+import { ClerkProvider } from "@clerk/nextjs";
 
 
 const geist = Geist({subsets:['latin'],variable:'--font-sans'});
@@ -22,15 +23,17 @@ const MartianMono = Martian_Mono({
 
 export const metadata: Metadata = {
   title: "Omeventapp",
-  description: "The Hub for Every Dev Event You Mustn't Miss",
+  description: "Your Next Tech Breakthrough Starts Here.",
 };
+
+const clerkPublishableKey = process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY;
 
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  return (
+  const content = (
     <html
       lang="en"
       className={cn("min-h-screen", "h-full", "antialiased", SchibstedGrotesk.variable, MartianMono.variable, "font-sans", geist.variable)}
@@ -63,4 +66,8 @@ export default function RootLayout({
         </body>
     </html>
   );
+
+  return clerkPublishableKey ? (
+    <ClerkProvider publishableKey={clerkPublishableKey}>{content}</ClerkProvider>
+  ) : content;
 }

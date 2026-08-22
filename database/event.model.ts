@@ -11,11 +11,12 @@ export interface IEvent extends Document {
   location: string;
   date: string;
   time: string;
-  mode: 'online' | 'offline' | 'hybrid';
+  mode: string;
   audience: string;
   agenda: string[];
   organizer: string;
   tags: string[];
+  createdBy?: string;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -30,10 +31,9 @@ const EventSchema = new Schema<IEvent>(
     },
     slug: {
       type: String,
+      unique: true, // creates the unique index — no need to declare it again below
       lowercase: true,
       trim: true,
-      // Uniqueness enforced via the explicit index below, not here,
-      // to avoid Mongoose's duplicate-index warning on startup.
     },
     description: {
       type: String,
@@ -104,30 +104,48 @@ const EventSchema = new Schema<IEvent>(
         message: 'At least one tag is required',
       },
     },
+    createdBy: {
+      type: String,
+      trim: true,
+      index: true,
+    },
   },
   {
     timestamps: true, // Auto-generate createdAt and updatedAt
   }
 );
 
-/**
- * Generates a URL-friendly slug from a title.
- * e.g. "My Cool Event!" -> "my-cool-event"
- */
+// Pre-save hook for slug generation and data normalization.
+// Written as async — no `next()` needed. Mongoose waits for the
+// returned promise to resolve; throwing inside aborts the save.
+EventSchema.pre('save', async function () {
+  const event = this as IEvent;
+
+  if (event.isModified('title') || event.isNew) {
+    event.slug = generateSlug(event.title);
+  }
+
+  if (event.isModified('date')) {
+    event.date = normalizeDate(event.date);
+  }
+
+  if (event.isModified('time')) {
+    event.time = normalizeTime(event.time);
+  }
+});
+
+// Helper function to generate URL-friendly slug
 function generateSlug(title: string): string {
   return title
     .toLowerCase()
     .trim()
-    .replace(/[^a-z0-9\s-]/g, '') // Remove special characters
-    .replace(/\s+/g, '-') // Replace spaces with hyphens
-    .replace(/-+/g, '-') // Collapse multiple hyphens into one
-    .replace(/^-|-$/g, ''); // Trim leading/trailing hyphens
+    .replace(/[^a-z0-9\s-]/g, '')
+    .replace(/\s+/g, '-')
+    .replace(/-+/g, '-')
+    .replace(/^-|-$/g, '');
 }
 
-/**
- * Normalizes a date string to ISO "YYYY-MM-DD" format.
- * Throws if the input can't be parsed as a valid date.
- */
+// Helper function to normalize date to ISO format
 function normalizeDate(dateString: string): string {
   const date = new Date(dateString);
   if (isNaN(date.getTime())) {
@@ -136,10 +154,7 @@ function normalizeDate(dateString: string): string {
   return date.toISOString().split('T')[0];
 }
 
-/**
- * Normalizes a time string to 24-hour "HH:MM" format.
- * Accepts "HH:MM" or "HH:MM AM/PM". Throws on anything else.
- */
+// Helper function to normalize time format
 function normalizeTime(timeString: string): string {
   const timeRegex = /^(\d{1,2}):(\d{2})(\s*(AM|PM))?$/i;
   const match = timeString.trim().match(timeRegex);
@@ -148,7 +163,7 @@ function normalizeTime(timeString: string): string {
     throw new Error('Invalid time format. Use HH:MM or HH:MM AM/PM');
   }
 
-  let hours = parseInt(match[1], 10);
+  let hours = parseInt(match[1]);
   const minutes = match[2];
   const period = match[4]?.toUpperCase();
 
@@ -157,41 +172,14 @@ function normalizeTime(timeString: string): string {
     if (period === 'AM' && hours === 12) hours = 0;
   }
 
-  if (hours < 0 || hours > 23 || parseInt(minutes, 10) > 59) {
+  if (hours < 0 || hours > 23 || parseInt(minutes) < 0 || parseInt(minutes) > 59) {
     throw new Error('Invalid time values');
   }
 
   return `${hours.toString().padStart(2, '0')}:${minutes}`;
 }
 
-// Pre-save hook: generates the slug and normalizes date/time on create or update.
-// Synchronous hook (no `async`), so `next` is the correct callback signature here.
-EventSchema.pre('save', function (next) {
-  const event = this as IEvent;
-
-  try {
-    if (event.isModified('title') || event.isNew) {
-      event.slug = generateSlug(event.title);
-    }
-
-    if (event.isModified('date')) {
-      event.date = normalizeDate(event.date);
-    }
-
-    if (event.isModified('time')) {
-      event.time = normalizeTime(event.time);
-    }
-
-    next();
-  } catch (err) {
-    next(err as Error);
-  }
-});
-
-// Unique index on slug for fast lookups and to enforce one slug per event
-EventSchema.index({ slug: 1 }, { unique: true });
-
-// Compound index for common queries (e.g. filtering by date + mode)
+// Compound index for common queries (slug index removed — already unique via schema field above)
 EventSchema.index({ date: 1, mode: 1 });
 
 const Event = models.Event || model<IEvent>('Event', EventSchema);

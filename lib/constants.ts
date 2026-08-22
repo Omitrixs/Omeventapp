@@ -64,6 +64,46 @@ export const events: EventItem[] = [
     date: "2026-06-22",
     time: "09:00 AM",
   },
+  {
+    image: "/images/event1.png",
+    title: "TypeScript Community Day 2026",
+    slug: "typescript-community-day-2026",
+    location: "Austin, TX, USA",
+    date: "2026-08-15",
+    time: "09:30 AM",
+  },
+  {
+    image: "/images/event2.png",
+    title: "Platform Engineering Summit 2026",
+    slug: "platform-engineering-summit-2026",
+    location: "Berlin, Germany",
+    date: "2026-09-03",
+    time: "10:00 AM",
+  },
+  {
+    image: "/images/event3.png",
+    title: "AI Builders Meetup",
+    slug: "ai-builders-meetup",
+    location: "New York, NY, USA",
+    date: "2026-09-19",
+    time: "06:00 PM",
+  },
+  {
+    image: "/images/event4.png",
+    title: "Frontend Futures Conference",
+    slug: "frontend-futures-conference",
+    location: "London, UK",
+    date: "2026-10-08",
+    time: "09:00 AM",
+  },
+  {
+    image: "/images/event5.png",
+    title: "Open Source Maintainers Meetup",
+    slug: "open-source-maintainers-meetup",
+    location: "Online",
+    date: "2026-10-22",
+    time: "04:00 PM",
+  },
 ];
 
 export default events;

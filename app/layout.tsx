@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 import NavBar from "@/components/NavBar";
 import { PostHogProvider } from "@/components/PostHogProvider";
 import PostHogPageView from "@/components/PostHogPageView";
+import Footer from "@/components/Footer";
 import { ClerkProvider } from "@clerk/nextjs";
 
 

@@ -62,6 +62,7 @@ export default function RootLayout({
     <main>
         {children}
     </main>
+    <Footer />
         </PostHogProvider>
         </body>
     </html>
